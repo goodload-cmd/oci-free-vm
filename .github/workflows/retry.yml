@@ -1,0 +1,51 @@
+name: oracle-free-vm-retry
+
+# Oracle Always Free ARM VM banane ki koshish — GitHub ke server par, 24x7.
+# Laptop/phone chalu rakhne ki zaroorat nahi.
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"      # har 5 minute (GitHub ka sabse chhota antar)
+  workflow_dispatch:            # haath se bhi chala sakte ho
+
+permissions:
+  contents: read
+  issues: write
+
+# ek samay par sirf ek koshish
+concurrency:
+  group: oci-free-vm-retry
+  cancel-in-progress: false
+
+jobs:
+  koshish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: OCI SDK lagao
+        run: pip install --quiet oci
+
+      - name: Ek koshish
+        env:
+          OCI_USER_OCID: ${{ secrets.OCI_USER_OCID }}
+          OCI_TENANCY_OCID: ${{ secrets.OCI_TENANCY_OCID }}
+          OCI_FINGERPRINT: ${{ secrets.OCI_FINGERPRINT }}
+          OCI_KEY: ${{ secrets.OCI_KEY }}
+          OCI_REGION: ${{ secrets.OCI_REGION }}
+          SSH_PUBLIC_KEY: ${{ secrets.SSH_PUBLIC_KEY }}
+        run: python create_server.py
+
+      - name: VM ban gayi? to Issue kholo (mail aa jayega)
+        if: ${{ hashFiles('result.json') != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "VPS ban gayi — $(date -u '+%d %b %Y %H:%M UTC')" \
+            --body "$(printf 'Oracle Always Free VM ban gayi.\n\n```json\n%s\n```\n' "$(cat result.json)")"
