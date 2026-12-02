@@ -18,6 +18,7 @@ Kabhi paid shape nahi: sirf VM.Standard.A1.Flex, 2 OCPU / 12 GB (Always Free).
 """
 import json
 import os
+import re
 import sys
 import time
 
@@ -42,6 +43,11 @@ def build_config():
         sys.exit(0)
     region = os.environ.get("OCI_REGION") or "ap-hyderabad-1"
     key = os.environ["OCI_KEY"]
+    # OCI console se copy karte waqt PEM ke baad koi faltu line (jaise "OCI_API_KEY")
+    # lag jati hai — usse kaat do, warna kabhi-kabhi parse fail hota hai.
+    m = re.search(r"-----BEGIN [^-]+-----.*?-----END [^-]+-----", key, re.S)
+    if m:
+        key = m.group(0)
     if not key.endswith("\n"):
         key += "\n"
     kp = os.path.expanduser("~/.oci/oci_api_key.pem")
