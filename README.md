@@ -44,3 +44,7 @@ hai. Koi paid shape, bada boot volume ya add-on nahi.
   dobara chalu kar sakte ho.
 - GitHub ka 5-minute timer kabhi 5-15 minute der kar sakta hai — capacity ke
   intezaar me isse koi fark nahi padta.
+
+---
+
+_02 Dec 2026 19:56 UTC: schedule resync ke liye chhota commit (GitHub ka scheduled-workflow bug)._ 
